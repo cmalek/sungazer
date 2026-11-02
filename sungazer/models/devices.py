@@ -29,7 +29,7 @@ class BaseDeviceDetail(BaseModel):
 
     ISDETAIL: bool = Field(
         True,  # noqa: FBT003
-        description="Details about the device",
+        description="Details about the device.  This is always ``True``.",
         examples=[True],
     )
     STATE: str | None = Field(
@@ -53,7 +53,7 @@ class BaseDeviceDetail(BaseModel):
     )
     SWVER: str | None = Field(
         None,
-        description="The software version  of the firmware",
+        description="The software version of the firmware",
         examples=["2021.9, Build 41001"],
     )
     #: The device type
@@ -69,14 +69,19 @@ class BaseDeviceDetail(BaseModel):
         None, description="The port the device is connected to", examples=["COM1"]
     )
     DATATIME: datetime | None = Field(
-        None, description="The time the data was recorded"
+        None, description="The time the data was recorded (UTC)"
     )
     CURTIME: datetime | None = Field(
-        None, description="The current time as reported by the device"
+        None, description="The current time as reported by the device (UTC)"
     )
     OPERATION: str | None = Field(None, description="Operation type", examples=["noop"])
     origin: str | None = Field(
-        None, description="Origin of this data", examples=["data_logger"]
+        None,
+        description=(
+            "Origin of this data.  Seems like the only valid value here is "
+            "``data_logger``."
+        ),
+        examples=["data_logger"],
     )
     panid: float | None = Field(
         None,
@@ -144,6 +149,14 @@ class PVSDeviceDetail(BaseDeviceDetail):
     This device type appears in the device list when using
     ``Command=DeviceList`` and represents the central monitoring and control
     system for the solar installation.
+
+    .. important::
+
+        According to `Gino Ledesma and John Mu: SunPower PVS5x/PVS6 Notes
+        <https://github.com/ginoledesma/sunpower-pvs-exporter/blob/master/sunpower_pvs_notes.md>`_,
+        This data refreshes about every 5 minutes, so if you're polling it more
+        often than that, you're just seeing the same data over and over for that
+        time period.
     """
 
     dl_error_count: int | None = Field(
@@ -153,8 +166,8 @@ class PVSDeviceDetail(BaseDeviceDetail):
     dl_skipped_scans: int | None = Field(
         None,
         description=(
-            "This counts when the supervisor scans the PLC network for inverters and "
-            "it decides it needs to skip a scan"
+            "This counts when the supervisor scans the PLC (solar device) network "
+            "for inverters and it decides it needs to skip a scan"
         ),
         examples=[0],
     )
@@ -162,7 +175,9 @@ class PVSDeviceDetail(BaseDeviceDetail):
         None, description="The CPU load of the device", examples=[12.5]
     )
     dl_flash_avail: int | None = Field(
-        None, description="How much free flash memory is available", examples=[12234]
+        None,
+        description="How much free flash memory is available probably in kB",
+        examples=[12234],
     )
     dl_mem_used: int | None = Field(
         None, description="How much memory is used, probably in kB", examples=[23456]
@@ -170,7 +185,8 @@ class PVSDeviceDetail(BaseDeviceDetail):
     dl_scan_time: int | None = Field(
         None,
         description=(
-            "How long the last scan of the PLC network took, maybe in milliseconds"
+            "How long the last scan of the PLC (solar device) network took, maybe in "
+            "milliseconds"
         ),
         examples=[1234],
     )
@@ -186,7 +202,7 @@ class PVSDeviceDetail(BaseDeviceDetail):
     @property
     def last_restart_time(self) -> datetime | None:
         """
-        Calculate when the data logger last restarted in UTC.
+        Return when the data logger last restarted in UTC.
 
         Uses the current time (CURTIME) and subtracts the uptime (dl_uptime)
         to determine when the system was last restarted.
@@ -220,6 +236,34 @@ class PowerMeterDeviceDetail(BaseDeviceDetail):
 
     Power meters track electrical energy flow at key points in the solar system
     and building electrical infrastructure.
+
+    In an AC circuit, the total power consumed is called the **apparent power**,
+    and is represented by the `power triangle
+    <https://en.wikipedia.org/wiki/Power_triangle>`_.  The power triangle is the
+    representation of a right-angle triangle showing the relation between real
+    power (the power that is actually does work), reactive power (the power that
+    is stored in the magnetic field of the circuit and does no work), and
+    apparent power (the total power consumed).  This model contains all three
+    legs of the power triangle.
+
+    - the apparent power (:py:attr:`s_3phsum_kva`) is the hypotenuse of the
+      power triangle
+    - the reactive power (:py:attr:`q_3phsum_kvar`) is the vertical leg of the
+      power triangle
+    - and the real power (:py:attr:`p_3phsum_kw`) is the horizontal leg of the
+      power triangle
+
+    This model also has the power factor ratio (:py:attr:`tot_pf_rto`) which is
+    the ratio of the real power to the apparent power.  The power factor ratio
+    is a measure of how efficient the circuit is.  A power factor ratio of 1
+    means that the circuit is perfectly efficient, and a power factor ratio
+    of 0 means that the circuit is not efficient at all.
+
+    CT sensors
+        CT (current transformer) sensors are used to measure the current in an AC
+        circuit.  The calibration-reference CT sensor is used to calibrate the
+        sensor.
+
     """
 
     interface: str | None = Field(
@@ -265,9 +309,9 @@ class PowerMeterDeviceDetail(BaseDeviceDetail):
     CAL0: int | None = Field(
         None,
         description=(
-            "The sensor's current capacity for the calibration-reference CT sensor."
-            "It will be 50 (50A) for the production meter and 100 or 200 for the "
-            "consumption meter."
+            "The sensor's current capacity for the calibration-reference CT "
+            "(current transformer) sensor.  It will be 50 (50A) for the "
+            "production meter and 100 or 200 for the consumption meter."
         ),
         examples=[50],
     )
@@ -321,6 +365,22 @@ class ConsumptionPowerMeterDeviceDetail(PowerMeterDeviceDetail):
     This device type appears in the device list when using
     ``Command=DeviceList`` if a consumption power meter is connected to the
     PVS6.
+
+    The most important metrics for a consumption meter is the net energy flow
+    from and to the utility grid.
+
+    .. important::
+
+        According to `Gino Ledesma and John Mu: SunPower PVS5x/PVS6 Notes
+        <https://github.com/ginoledesma/sunpower-pvs-exporter/blob/master/sunpower_pvs_notes.md>`_,
+        This data refreshes about every 15 seconds, so there's no point in
+        polling it more often than that.
+
+    - :py:attr:`neg_ltea_3phsum_kwh` is the net energy flow **from the utility**
+      (If this is non-zero, we couldn't generate enough power to meet demand)
+    - :py:attr:`pos_ltea_3phsum_kwh` is the net energy flow **to the utility**
+      (If this is non-zero, we generated more power than we used)
+
     """
 
     consumption_subtype_enum: str | None = Field(
@@ -373,9 +433,49 @@ class SolarBridgeDeviceDetail(BaseDeviceDetail):
     use in the building or export to the grid. Each microinverter typically
     connects to a single solar panel.
 
+    Important metrics on this model are:
+
+    - :py:attr:`p_3phsum_kw` is the AC power output from the microinverter
+    - :py:attr:`freq_hz` is the frequency of the AC power output.  It is vital
+      that this remain near 60Hz.  If it is not, the microinverter is not
+      working correctly.
+
     This device type appears in the device list when using
     ``Command=DeviceList`` if SolarBridge microinverters are connected to the
     PVS6.
+
+    .. important::
+
+        According to `Gino Ledesma and John Mu: SunPower PVS5x/PVS6 Notes
+        <https://github.com/ginoledesma/sunpower-pvs-exporter/blob/master/sunpower_pvs_notes.md>`_,
+        This data refreshes about every 15 seconds, so there's no point in
+        polling it more often than that.
+
+    .. note::
+
+        The :py:attr:`STATE` field may switch to ``error`` when there's no light
+        or heavy shading of the panel.
+
+        Thus these attributes will only be valid when the :py:attr:`STATE` is
+        ``working``:
+
+        - :py:attr:`freq_hz`
+        - :py:attr:`i_mppt1_a`
+        - :py:attr:`v_mppt1_v`
+        - :py:attr:`ltea_3phsum_kwh`
+        - :py:attr:`i_3phsum_a`
+        - :py:attr:`p_3phsum_kw`
+        - :py:attr:`p_mppt1_kw`
+        - :py:attr:`vln_3phsum_v`
+        - :py:attr:`t_htsink_degc`
+
+        If the :py:attr:`STATE` is ``error``, the other attributes will be
+        ``None``.
+
+        Reference:
+
+        - `Gino Ledesma and John Mu: SunPower PVS5x/PVS6 Notes
+          <https://github.com/ginoledesma/sunpower-pvs-exporter/blob/master/sunpower_pvs_notes.md>`_
     """
 
     interface: str | None = Field(
@@ -784,8 +884,17 @@ class DeviceDetailResponse(BaseModel):
     @classmethod
     def new(cls, obj: dict) -> "DeviceDetailResponse":  # noqa: PLR0912
         """
-        Custom parsing to handle different device types from the
-        payload returned by the PVS6 API for Command=DeviceList.
+        A factory method to create a :py:class:`DeviceDetailResponse` containing
+        the appropriate model for each device found in the ``devices`` key of
+        the JSON response from a the ``Command=DeviceList`` API call (``obj``).
+
+        Args:
+            obj: The dictionary returned by the PVS6 API for ``Command=DeviceList``.
+
+        Returns:
+            A :py:class:`DeviceDetailResponse` object with the appropriate models
+            for each device type stored in the :py:attr:`devices` list.
+
         """
         devices: list[DeviceClass] = []
         if "devices" in obj:

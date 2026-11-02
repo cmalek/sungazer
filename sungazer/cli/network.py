@@ -1,8 +1,13 @@
 """Network management commands for Sungazer PVS6 API."""
 
-import click
+import json
 
-from sungazer.cli.main import handle_exceptions, output_formatter
+import click
+from rich.console import Console
+from rich.table import Table
+
+from sungazer.cli.main import OddTypeEncoder, handle_exceptions
+from sungazer.models.network import Interface
 
 
 @click.group(help="Network information commands.")
@@ -38,4 +43,39 @@ def list_networks(ctx):
     output_format = ctx.obj["output_format"]
 
     result = client.network.list()
-    output_formatter(result.model_dump(), output_format)
+    if output_format == "json":
+        click.echo(json.dumps(result.model_dump(), indent=2, cls=OddTypeEncoder))
+    elif output_format == "table":
+        console = Console()
+
+        interfaces_data = result.model_dump()
+        statuses = interfaces_data.get("networkstatus", {})
+        interfaces = statuses.get("interfaces", []) if statuses else []
+
+        if not interfaces:
+            console.print("No interfaces found")
+            return
+
+        click.secho(
+            f"Network Check Status: {interfaces_data['result']}",
+            bold=True,
+            fg="green" if result.result == "success" else "red",
+        )
+        console.print()
+        for interface in interfaces:
+            table = Table(
+                title=f"{interface.get('type', 'Unknown')}",
+                caption=f"{Interface.DESCRIPTIONS[interface.get('type', 'Unknown')]}",
+                show_header=True,
+                header_style="bold magenta",
+            )
+            table.add_column("Key", style="cyan", no_wrap=True)
+            table.add_column("Value", style="green")
+            for key, value in interface.items():
+                if isinstance(value, (dict, list)):
+                    formatted_value = json.dumps(value, indent=2, cls=OddTypeEncoder)
+                else:
+                    formatted_value = str(value)
+                table.add_row(key, formatted_value)
+            console.print(table)
+            console.print()

@@ -1,4 +1,5 @@
 from ipaddress import IPv4Address
+from typing import ClassVar
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -12,46 +13,91 @@ class Interface(BaseModel):
     and interface-specific details like signal strength and operational state.
 
     This is part of the ``Command=Get_Comm`` response in :py:class:`GetCommResponse`.
+
+    Interface types:
+
+    - ``wan``: The hard line WAN interface, if you use ethernet to connect to
+      the internet.
+    - ``lan``: The LAN interface, which is what we use to connect to the PVS6.
+    - ``cell``: The cellular interface, which is used to connect to the cellular
+      network.  No longer available on the PVS6.
+    - ``sta0``: The WiFi interface, if your PVS6 is configured to use WiFi to reach
+      the internet.
+    - ``plc``: The PLC interface, an RS485 network which connects your microinverters, batteries, etc.
+        PVS6, batteries, etc.  This is used by the PVS6 to interact with the
+        solar devices.
     """
 
-    #: The WiFi SSID.
+    DESCRIPTIONS: ClassVar[dict[str, str]] = {
+        "wan": (
+            "The hard line WAN interface, if you use ethernet to connect "
+            "to the internet."
+        ),
+        "lan": (
+            "The LAN interface, which is what we use to connect to the PVS6. "
+            "This is the interface that the PVS6 uses to connect to the internet."
+        ),
+        "cell": (
+            "The cellular interface, which is used to connect to the cellular "
+            "network. No longer used on the PVS6 post 2025-04-15."
+        ),
+        "sta0": (
+            "The WiFi interface, if your PVS6 is configured to use WiFi to "
+            "reach the internet."
+        ),
+        "plc": (
+            "The PLC interface, an RS485 network which connects your microinverters, "
+            "batteries, etc. This is used by the PVS6 to interact with the solar "
+            "devices."
+        ),
+    }
+
+    #: The WiFi SSID.  Only shows for the WiFi interface.
     ssid: str | None = Field(None, examples=["Laneakea"])
-    #: The status of the interface.
+    #: The status of the interface.  Don't know what the valid values are.
     status: str | None = Field(None, examples=["not registered"])
-    #: If the interface is paired
+    #: If the interface is paired.  Only shows for the ``plc`` interface.
     pairing: str | None = Field(None, examples=["unpaired"])
-    #: The speed of the interface.
+    #: The speed of the interface.  Only shows for the ``plc`` interface.
     speed: int | None = Field(None, examples=[5])
     is_primary: bool | None = Field(
         None,
-        description="this is the primary interface, only shows for cell interface",
+        description=(
+            "If ``True``, this is the primary interface.  Only shows for "
+            "the ``cell`` interface."
+        ),
         examples=[True],
     )
     is_always_on: bool | None = Field(
         False,  # noqa: FBT003
-        description="this interface is always on, only shows for cell interface",
+        description=(
+            "If ``True``, this interface is always on, only shows for cell interface"
+        ),
         examples=[True],
     )
-    #: Provider name for cellular interfaces
+    #: Provider name for cellular interfaces.  Only shows for cellular interfaces.
     provider: str | None = Field(None, examples=["Verizon"])
-    #: The SIM status for cellular interfaces
+    #: The SIM status for cellular interfaces.  Only shows for cellular interfaces.
     sim: str | None = Field(None, examples=["SIM_READY"])
-    #: Whether the interface is connected
-    link: str | None = Field(None, examples=["connected"])
-    #: The name of the interface.
-    interface: str | None = Field(None, examples=["wan"])
-    #: If the interface is up or down
-    internet: str | None = Field(None, examples=["up"])
-    #: The IP address of the interface.
+    #: Whether the interface is connected.  Shows for all interfaces.
+    link: str | None = Field(None, examples=["connected", "disconnected"])
+    #: The name of the interface.  Shows for all interfaces.
+    interface: str | None = Field(None, examples=["wan", "lan", "cell", "sta0", "plc"])
+    #: If the internet is reachable?  Shows for all interfaces.
+    internet: str | None = Field(None, examples=["up", "down"])
+    #: The IP address of the interface.  Shows for ``wan``, ``lan``, ``sta0``,
+    #: and ``plc`` interfaces.
     ipaddr: IPv4Address | None = Field(None, examples=["192.168.0.125"])
-    #: The mode of the interface, e.g. wan, lan, etc.
-    mode: str | None = Field(None, examples=["wan"])
-    #: For cellular interfaces, whether the modem is ready
+    #: The mode of the interface, e.g. wan, lan, etc.  Shows for all interfaces.
+    mode: str | None = Field(None, examples=["wan", "lan", "cell", "sta0", "plc"])
+    #: For cellular interfaces, whether the modem is ready.
     modem: str | None = Field(None, examples=["MODEM_OK"])
-    #: Whether SMS is reachable for cellular interfaces
-    sms: str | None = Field(None, examples=["reachable"])
-    #: THe state of the interface, e.g. up, down, etc.
-    state: str | None = Field(None, examples=["up"])
+    #: Whether SMS is reachable.  Shows for all interfaces.
+    sms: str | None = Field(None, examples=["reachable", "unreachable"])
+    #: The state of the interface, e.g. up, down, etc.  Shows for all interfaces.
+    state: str | None = Field(None, examples=["up", "down"])
+    #: The signal strength of the interface.  Shows for ``sta0`` interface.
+    signal: int | None = Field(None, examples=[-48])
 
     @field_validator("ipaddr", mode="before")
     @classmethod
@@ -108,10 +154,26 @@ class System(BaseModel):
     """
 
     interface: str | None = Field(
-        None, description="the name of an interface", examples=["wan"]
+        None,
+        description="The name of the primary interface used to reach the internet",
+        examples=["wan", "cell", "sta0"],
     )
-    internet: str | None = Field(None, description="internet status", examples=["up"])
-    sms: str | None = Field(None, description="sms status", examples=["reachable"])
+    internet: str | None = Field(
+        None,
+        description=(
+            "Can the primary interface reach the internet? Valid values are "
+            "``up`` and ``down``"
+        ),
+        examples=["up", "down"],
+    )
+    sms: str | None = Field(
+        None,
+        description=(
+            "Whether SMS is available. Valid values are ``reachable`` and "
+            "``unreachable``."
+        ),
+        examples=["reachable", "unreachable"],
+    )
 
 
 class NetworkStatus(BaseModel):
