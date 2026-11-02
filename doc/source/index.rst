@@ -26,8 +26,16 @@ sungazer
    :caption: Reference
    :hidden:
 
-   overview/bankruptcy
-   overview/sunstrong
+   reference/bankruptcy
+   reference/sunstrong
+   reference/power_generation
+   reference/pvs6_hardware
+
+.. toctree::
+   :maxdepth: 2
+   :caption: API
+   :hidden:
+
    api/models
    api/client
 
@@ -60,9 +68,9 @@ under the DMCA.
 This work is intended to support compatibility and repair under the exemptions
 granted by:
 
-- 17 U.S. Code § 1201(f) (reverse engineering for interoperability),
-- The Library of Congress DMCA Rulemakings, and
-- Applicable fair use principles under 17 U.S. Code § 107.
+- `17 U.S. Code § 1201(f) <https://www.law.cornell.edu/uscode/text/17/1201>`_ (reverse engineering for interoperability),
+- `The Library of Congress DMCA Rulemakings <https://www.federalregister.gov/documents/2024/10/28/2024-24563/exemption-to-prohibition-on-circumvention-of-copyright-protection-systems-for-access-control>`_, and
+- Applicable fair use principles under `17 U.S. Code § 107. <https://www.law.cornell.edu/uscode/text/17/107>`_
 
 
 Why make this library?
@@ -161,6 +169,8 @@ the PVS6 API and how to use it, and were referenced heavily in the development
 of this library.  Many thanks to the authors for sharing their knowledge and
 experience.
 
+- `FCC: SunPower Corporation 529017bekz <https://fcc.report/FCC-ID/yaw529027bekz>`_ Super detailed compliance report for the PVS6.  Has nice internal photos of the PVS6.
+- `PVS6 Residential Installation Quick Start Guide <https://fcc.report/FCC-ID/YAW539848-Z/6022544.pdf>`_: A guide to installing the PVS6 in a residential setting.
 - `Brett Durrett: Getting SunPower PVS6 Administrator Access with No Ethernet Port <https://brett.durrett.net/getting-administrator-access-to-sunpower-pvs6-with-no-ethernet-port/>`_
 - `Kiel Koleson: PVS6 notes <https://gist.github.com/koleson/5c719620039e0282976a8263c068e85c>`_
 - `Gino Ledesma and John Mu: SunPower PVS5x/PVS6 Notes <https://github.com/ginoledesma/sunpower-pvs-exporter/blob/master/sunpower_pvs_notes.md>`_

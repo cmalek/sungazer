@@ -67,7 +67,7 @@ autodoc_model_show_json: bool = False
 # the locations and names of other projects that should be linked to this one
 intersphinx_mapping: Dict[str, Tuple[str, str | None]] = {
     "python": ("https://docs.python.org/3", None),
-    "docker": ("https://docker-py.readthedocs.io/en/stable/", None),
+    "httpx": ("https://www.python-httpx.org/latest/", None),
 }
 
 

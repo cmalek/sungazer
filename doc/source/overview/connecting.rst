@@ -1,11 +1,13 @@
 Connecting to Your PVS6 Device
 ==============================
 
-This guide covers how to establish a direct network connection to your SunPower PVS6 device
-for local monitoring and control. There are two main types of PVS6 devices with different
-connection methods.  If you're using a PVS6 device with a USB Ethernet adapter, you'll need to
-use the USB Ethernet adapter to connect to the device.  If you're using a PVS6 device with a
-dedicated Ethernet port, you'll need to use the Ethernet port to connect to the device.
+This guide covers how to establish a direct network connection to your SunPower
+PVS6 (PowerView System 6) device for local monitoring and control. There are two
+main types of PVS6 devices with different connection methods.  If you're using a
+PVS6 device with a USB Ethernet adapter, you'll need to use the USB Ethernet
+adapter to connect to the device.  If you're using a PVS6 device with a
+dedicated Ethernet port, you'll need to use the Ethernet port to connect to the
+device.
 
 Identifying Your Device Type
 ----------------------------
@@ -15,8 +17,9 @@ Go to where your solar subpanel is installed.  Look for a device that looks like
 .. image:: ../../images/pvs6.png
    :alt: PVS6 device
 
-Open up your PVS6 device from the front by removing the removable cover and look
-at the ports along the top of the inside of the device.
+This is your PVS6 device.  Open up your PVS6 device from the front by removing
+the removable cover (there will be a release at the bottom for the front cover)
+and look at the ports along the top of the inside of the device.
 
 If you see this:
 
@@ -65,7 +68,7 @@ For PVS6 devices with only USB ports:
 
 **Required Equipment**
 
-- USB 2.0 to Ethernet adapter (compatible with PVS6).  The USB 3.0 tend not to work according to the community.
+- USB 2.0 to Ethernet adapter (compatible with PVS6).  I'm not sure if USB 3.0 adapters work, but the community has reported that they do not.
 - Standard Ethernet cable (Cat5e or Cat6)
 - Computer with Ethernet port or a USB Ethernet adapter
 - Network configuration knowledge
@@ -75,8 +78,8 @@ For PVS6 devices with only USB ports:
 These are the adapters that the community has reported working.
 
 - `USB 2.0 to ethernet Adapter USB to RJ45 Supporting 10/100 Mbps Ethernet Network for Window/Mac OS, Surface Pro/Linux/Chromebook/Android/iOS <https://www.amazon.com/dp/B084MCVVP9>`_.
-- `Cable Matters USB 2.0 → Gigabit Ethernet Adapter (Model 202023) [ASIX AX88772 chipset] <https://www.amazon.com/Cable-Matters-Ethernet-Adapter-Supporting/dp/B00ET4KHJ2>`_
-- `Plugable USB2-E100 [ASIX AX88772 chipset] <https://www.amazon.com/Plugable-Ethernet-Network-Compatible-Chromebook/dp/B00484IEJS>`_
+- `Cable Matters 202023 → Gigabit Ethernet Adapter (Model 202023) [ASIX AX88772 chipset] <https://www.amazon.com/Cable-Matters-Ethernet-Adapter-Supporting/dp/B00ET4KHJ2>`_
+- `Plugable USB2-E1000 [ASIX AX88772 chipset] <https://www.amazon.com/Plugable-Ethernet-Network-Compatible-Chromebook/dp/B00484IEJS>`_
 
 Possibly any ASIX AX88772 will work, although the first one is the cheapest and most widely available.
 

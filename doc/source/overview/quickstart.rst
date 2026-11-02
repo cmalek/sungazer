@@ -35,7 +35,8 @@ Getting info about the PVS6 device itself
 
     from sungazer import SungazerClient
 
-    # Create client with the default configuration
+    # Create client with the default configuration.  This will automatically
+    # create a :py:class:`httpx.Client` instance to use for requests.
     client = SungazerClient()
 
     # Run the session start command to see info about the PVS6 device
@@ -43,13 +44,14 @@ Getting info about the PVS6 device itself
     print(f"Device: {session_info.supervisor.MODEL}")
     print(f"Serial: {session_info.supervisor.SERIAL}")
 
+    # Stop the session and close the httpx client
     client.session.stop()
+    client.close()
 
 Getting Device Information
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-List all devices connected to your system.  Note that you don't need to start a
-session to do this.
+List all devices connected to your system.
 
 .. code-block:: python
 
@@ -95,7 +97,7 @@ Check if firmware updates are available:
 Using Context Manager
 ~~~~~~~~~~~~~~~~~~~~~
 
-For automatic session management, use the context manager:
+For automatic :py:class:`httpx.Client` management, use the context manager:
 
 .. code-block:: python
 

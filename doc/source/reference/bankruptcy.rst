@@ -28,7 +28,7 @@ Bankruptcy Timeline
    - All executory contracts and unexpired leases listed schedule‐wise (“Assigned Contracts”)
    - All accounts receivable related solely to these assets
    - Related books and records
-   - System‐management software (InfoLease, Lien Machine, Microsoft Dynamics).
+   - System-management software (InfoLease, Lien Machine, Microsoft Dynamics).
 
 Who was involved in the SunPower bankruptcy?
 --------------------------------------------
